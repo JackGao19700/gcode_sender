@@ -1,0 +1,13 @@
+;system command:$$ $# $G $I $N $x=val $Nx=line $J=line $SLP $C $X $H $D
+;realtime command:~ ! ? ctrl-x
+;clapper control ON(OFF):Servo|M3(M5) Valve|M7(M9) Pump|M10(M11)]
+$H     ;归位
+m3 s0
+m3 s10
+m3 s20
+m3 s30
+m3 s40
+m3 s50
+m3 s60
+m3 s70
+m3 s80

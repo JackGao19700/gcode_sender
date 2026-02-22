@@ -1,0 +1,36 @@
+;system command:$$ $# $G $I $N $x=val $Nx=line $J=line $SLP $C $X $H $D
+;realtime command:~ ! ? ctrl-x
+;clapper control ON(OFF):Servo|M3(M5) Valve|M7(M9) Pump|M10(M11)]
+$H     ;归位
+g0 z-250
+
+m10  ;开空气泵
+g1 z-300 f500
+g91    ;相对坐标
+
+m3 s90 ;Servo SG90转90度
+m3 s180 ;Servo SG90转180度
+m3 s30
+
+g1 x100 y-100
+g1 x-100 y-100
+g1 x-100 y100
+g1 x100 y100
+m3 s60
+
+
+g1 x100 y-100
+g1 x-100 y-100
+g1 x-100 y100
+g1 x100 y100
+m3 s90
+
+g1 x100 y-100
+g1 x-100 y-100
+g1 x-100 y100
+g1 x100 y100
+m3 s180
+
+
+
+

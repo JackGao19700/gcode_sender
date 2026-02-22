@@ -1,0 +1,3 @@
+pip==26.0.1
+pyserial==3.5
+setuptools==82.0.0

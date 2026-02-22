@@ -1,0 +1,20 @@
+;system command:$$ $# $G $I $N $x=val $Nx=line $J=line $SLP $C $X $H $D
+;realtime command:~ ! ? ctrl-x
+;clapper control ON(OFF):Servo|M3(M5) Valve|M7(M9) Pump|M10(M11)]
+
+$H
+G1 Z-250 F5000
+
+M10
+@for j in range(1)
+    @for i in range(0,360,45)
+      @if i%10==0 M@i
+      G1 x-@i y-@i
+      G1 x-@i y@i
+      G1 x@i y@i
+      G1 x@i y-@i
+      G1 X0 Y0
+      @sleep(@i*2)
+    @next i
+@next j
+
