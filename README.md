@@ -87,14 +87,16 @@ pip install pyserial
 快速开始
 ----
 ### 1\. 基本使用
+
 ```python
-from gcode_sender import PseudoInstructionProcessor, GCodeSender
+from gcode_main import PseudoInstructionProcessor, GCodeSender
+
 # 创建处理器
 processor = PseudoInstructionProcessor()
 # 创建发送器
 sender = GCodeSender(
     scriptProcessor=processor,
-    port='COM3',            # Windows 串口
+    port='COM3',  # Windows 串口
     # port='/dev/ttyUSB0',  # Linux 串口
     baudrate=115200,
     verbose=True
@@ -109,15 +111,15 @@ if sender.connect():
 ### 2\. 命令行使用
 ```bash
 # 列出可用串口
-python gcode_sender.py --list-ports
+python gcode_main.py --list-ports
 # 发送 G-Code 文件
-python gcode_sender.py -p COM3 example.gcode
+python gcode_main.py -p COM3 example.gcode
 # 详细模式
-python gcode_sender.py -p COM3 -v example.gcode
+python gcode_main.py -p COM3 -v example.gcode
 # 指定波特率
-python gcode_sender.py -p COM3 -b 115200 example.gcode
+python gcode_main.py -p COM3 -b 115200 example.gcode
 # dryrun,忽略-p -b参数,不连MCU，仅仅查看gcode scripts文件真正的gcode代码
-python gcode_sender.py example.gcode
+python gcode_main.py example.gcode
 ```
 
 伪指令详细说明

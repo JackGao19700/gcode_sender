@@ -372,6 +372,7 @@ class GCodeSender:
 
 class DryRunSender:
     def __init__(self,scriptProcessor:PseudoInstructionProcessor,verbose: bool = False):
+        self.stop_requested = False
         self.verbose = verbose
         self.pseudo_processor = scriptProcessor
 

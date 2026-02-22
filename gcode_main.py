@@ -2,6 +2,7 @@ import argparse
 import serial
 import serial.tools.list_ports
 
+from gcode_util import PseudoInstructionError
 from gcode_script_parser import PseudoInstructionProcessor
 from customize_fun_example import myFunsExample
 from gcode_script_sender import DryRunSender,GCodeSender
@@ -16,6 +17,57 @@ def list_serial_ports():
     else:
         print("未找到可用的串口")
     return ports
+
+def dryRun(gcode_file:str,scriptProcessor:PseudoInstructionProcessor,verbose=False):
+    try:
+        sender = DryRunSender(scriptProcessor, verbose=verbose)
+        # 发送G-code
+        sender.send_gcode_file(filename=gcode_file)
+    except KeyboardInterrupt:
+        print("\n\n⚠️ 收到中断信号")
+        sender.stop_requested = True
+    except Exception as e:
+        print(f"\n\n⚠️ 发送错误:{e}")
+
+def sendGcode2MCU(gcode_file:str,
+                  scriptProcessor:PseudoInstructionProcessor,
+                  port: str,
+                  baudrate: int = 115200,
+                  verbose: bool = False):
+    if not port:
+        # 如果没有指定端口，尝试自动检测
+        ports = list_serial_ports()
+        if not ports:
+            print("错误: 未找到串口，请使用 -p 参数指定")
+        return
+
+        # 自动选择第一个可用的串口
+        port = ports[0].device
+        print(f"自动选择串口: {port}")
+
+    # 创建发送器
+    sender = GCodeSender(
+        scriptProcessor=scriptProcessor,
+        port=port,
+        baudrate=baudrate,
+        verbose=verbose
+    )
+
+    try:
+        # 连接
+        if not sender.connect():
+            return
+
+        # 发送G-code
+        sender.send_gcode_file(filename=gcode_file)
+
+    except KeyboardInterrupt:
+        print("\n\n⚠️ 收到中断信号")
+        sender.stop_requested = True
+
+    finally:
+        sender.disconnect()
+
 def main():
     parser = argparse.ArgumentParser(
         description='G-code发送器 - 支持GRBL协议和伪指令',
@@ -68,44 +120,9 @@ def main():
 
     scriptProcessor = PseudoInstructionProcessor(myFunsExample(),verbose=args.verbose)
     if args.dryrun:
-        sender = DryRunSender(scriptProcessor,verbose=args.verbose)
-        # 发送G-code
-        sender.send_gcode_file(filename=args.gcode_file)
+        dryRun(args.gcode_file,scriptProcessor,verbose=args.verbose)
     else:
-        if not args.port:
-            # 如果没有指定端口，尝试自动检测
-            ports = list_serial_ports()
-            if not ports:
-                print("错误: 未找到串口，请使用 -p 参数指定")
-            return
-
-            # 自动选择第一个可用的串口
-            args.port = ports[0].device
-            print(f"自动选择串口: {args.port}")
-
-        # 创建发送器
-        sender = GCodeSender(
-            scriptProcessor=scriptProcessor,
-            port=args.port,
-            baudrate=args.baudrate,
-            verbose=args.verbose
-        )
-
-        try:
-            # 连接
-            if not sender.connect():
-                return
-
-            # 发送G-code
-            sender.send_gcode_file(filename=args.gcode_file)
-
-        except KeyboardInterrupt:
-            print("\n\n⚠️ 收到中断信号")
-            sender.stop_requested = True
-
-        finally:
-            sender.disconnect()
-
+        sendGcode2MCU(args.gcode_file,scriptProcessor,args.port,args.baudrate,args.verbose)
 
 if __name__ == "__main__":
     main()
